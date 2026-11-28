@@ -3,118 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Boya Marina Inteligente — Simulación 3D</title>
+  <title>Boya Marina Inteligente - UTH Roatán 3D</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #04192c; color: #e2e8f0;
-      touch-action: none;
-    }
-    #canvas-container { width: 100vw; height: 100vh; display: block; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #031525; color: #e2e8f0; }
+    #canvas-container { width: 100vw; height: 100vh; display: block; touch-action: none; }
 
-    #hud {
-      position: absolute; top: 16px; left: 16px; width: 310px; max-width: calc(100vw - 32px);
-      background: rgba(6, 24, 40, 0.84); backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px;
-      padding: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-      z-index: 20; transition: all 0.25s ease;
+    #dashboard {
+      position: absolute; top: 16px; left: 16px; width: 350px;
+      background: rgba(6, 24, 40, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px;
+      padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); z-index: 10;
+      transition: transform 0.25s ease, max-height 0.25s ease;
     }
 
-    .hud-top {
+    .header {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 14px; padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;
     }
-    .hud-title { font-size: 1rem; font-weight: 700; color: #f8fafc; letter-spacing: 0.2px; }
+    .title-wrap h1 { font-size: 1rem; color: #38bdf8; letter-spacing: 0.2px; line-height: 1.2; }
+    .title-wrap p { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
 
-    #toggle-hud-btn {
-      display: none; padding: 5px 10px; border-radius: 7px; font-size: 0.76rem;
-      background: rgba(56, 189, 248, 0.18); color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35); cursor: pointer;
+    .badge {
+      padding: 4px 8px; border-radius: 20px; font-size: 0.66rem; font-weight: 700;
+      text-transform: uppercase; background: #1e293b; color: #94a3b8; white-space: nowrap;
     }
+    .badge.active { background: rgba(14, 165, 233, 0.25); color: #38bdf8; border: 1px solid #38bdf8; }
+    .badge.danger { background: rgba(239, 68, 68, 0.25); color: #f87171; border: 1px solid #ef4444; }
+    .badge.warn { background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid #f59e0b; }
 
-    .section {
-      margin-bottom: 14px; padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-
-    .section-label {
-      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 8px;
+    #toggle-hud {
+      display: none; background: rgba(255,255,255,0.1); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 6px;
+      padding: 4px 8px; font-size: 0.75rem; cursor: pointer;
     }
 
-    .health-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 7px; font-size: 0.88rem; font-weight: 600;
-    }
-    .health-track {
-      width: 100%; height: 10px; border-radius: 999px;
-      background: rgba(15, 41, 66, 0.95); overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .health-fill {
-      height: 100%; width: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      transition: width 0.2s ease, background 0.3s ease;
-    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .card { background: rgba(15, 41, 66, 0.65); padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); }
+    .card .lbl { font-size: 0.68rem; color: #94a3b8; margin-bottom: 3px; }
+    .card .val { font-size: 1rem; font-weight: 700; color: #f8fafc; transition: color 0.2s; }
 
-    .btn-grid { display: flex; flex-direction: column; gap: 8px; }
+    .bar-wrap { margin-bottom: 12px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
+    .bar-bg { width: 100%; height: 7px; background: #0f2942; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 100%; background: #10b981; transition: width 0.2s, background 0.3s; }
 
-    button {
-      width: 100%; padding: 9px 12px; border: none; border-radius: 8px;
-      font-weight: 600; font-size: 0.84rem; cursor: pointer;
-      color: #fff; transition: transform 0.12s ease, filter 0.15s ease, background 0.2s ease;
+    .ctrl-group { display: flex; flex-direction: column; gap: 7px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+    button.ctrl-btn {
+      padding: 9px 10px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.8rem;
+      cursor: pointer; transition: all 0.15s; color: #fff; background: #0284c7; min-height: 38px;
     }
-    button:hover { filter: brightness(1.08); }
-    button:active { transform: scale(0.99); }
+    button.ctrl-btn:hover { background: #0369a1; }
+    button.ctrl-btn.firebase { background: #ea580c; border: 1px solid rgba(251, 146, 60, 0.45); }
+    button.ctrl-btn.firebase:hover { background: #c2410c; }
+    button.ctrl-btn.firebase.connected { background: #10b981; color: #042f2e; font-weight: 700; border-color: #34d399; }
+    button.ctrl-btn.heat { background: #d97706; }
+    button.ctrl-btn.heat:hover { background: #b45309; }
+    button.ctrl-btn.turb { background: #854d0e; border: 1px solid rgba(250, 204, 21, 0.35); }
+    button.ctrl-btn.turb.on { background: #ca8a04; color: #0f172a; }
+    button.ctrl-btn.spill { background: #b91c1c; border: 1px solid rgba(248, 113, 113, 0.35); }
+    button.ctrl-btn.spill.on { background: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,0.5); }
+    button.ctrl-btn.secondary { background: #334155; }
+    button.ctrl-btn.secondary:hover { background: #475569; }
 
-    .btn-heat { background: #d97706; }
-    .btn-turb { background: #65a30d; }
-    .btn-spill { background: #dc2626; }
-    .btn-reset { background: #334155; }
-    .btn-firebase { background: #ea580c; }
-    .btn-firebase.connected { background: #059669; }
-    .btn-firebase.error { background: #b91c1c; }
-
-    .btn-sim-active {
-      outline: 2px solid #f8fafc;
-      outline-offset: -2px;
-      filter: brightness(1.15);
+    #firebase-config {
+      display: none; flex-direction: column; gap: 6px;
+      background: rgba(15, 41, 66, 0.88); padding: 10px; border-radius: 8px;
+      border: 1px solid rgba(251, 146, 60, 0.4); margin-bottom: 2px;
     }
-
-    #fb-panel {
-      margin-top: 10px; padding: 10px; border-radius: 10px;
-      background: rgba(10, 32, 52, 0.9);
-      border: 1px solid rgba(251, 146, 60, 0.3);
-      display: none; flex-direction: column; gap: 8px;
+    #firebase-config.open { display: flex; }
+    #firebase-config input {
+      width: 100%; padding: 6px 8px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.15); background: #07192b;
+      color: #f8fafc; font-size: 0.78rem;
     }
-    #fb-panel.open { display: flex; }
+    #firebase-config input::placeholder { color: #64748b; }
+    .hint-txt { font-size: 0.66rem; color: #94a3b8; line-height: 1.25; }
 
-    .fb-field { display: flex; flex-direction: column; gap: 3px; }
-    .fb-field label { font-size: 0.72rem; color: #cbd5e1; }
-    .fb-field input {
-      width: 100%; padding: 7px 9px; border-radius: 6px; font-size: 0.8rem;
-      color: #f8fafc; background: rgba(4, 19, 34, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.3); outline: none;
+    #legend {
+      position: absolute; bottom: 14px; right: 14px;
+      background: rgba(6, 24, 40, 0.82); backdrop-filter: blur(8px);
+      padding: 8px 12px; border-radius: 10px; font-size: 0.74rem;
+      border: 1px solid rgba(255,255,255,0.1); display: flex; gap: 12px; flex-wrap: wrap;
+      pointer-events: none; z-index: 5;
     }
-    .fb-field input:focus { border-color: #fb923c; }
-
-    .fb-status-msg { font-size: 0.74rem; color: #cbd5e1; line-height: 1.35; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 
     @media (max-width: 640px) {
-      #hud {
-        top: auto; bottom: 12px; left: 12px; right: 12px;
-        width: auto; max-width: none; padding: 12px 14px; border-radius: 14px;
+      #dashboard {
+        top: auto; bottom: 0; left: 0; right: 0; width: 100%;
+        border-radius: 16px 16px 0 0; border-left: none; border-right: none; border-bottom: none;
+        padding: 12px 14px 16px; max-height: 64vh; overflow-y: auto;
       }
-      #toggle-hud-btn { display: inline-block; width: auto; }
-      #hud.collapsed .hud-body { display: none; }
-      #hud.collapsed .hud-top { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-      button { padding: 8px 10px; font-size: 0.8rem; }
+      #dashboard.collapsed .hud-body { display: none; }
+      #dashboard.collapsed .header { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+      #toggle-hud { display: inline-block; }
+      .grid { gap: 6px; margin-bottom: 10px; }
+      .card { padding: 7px 9px; }
+      .card .val { font-size: 0.92rem; }
+      #legend {
+        top: 10px; bottom: auto; left: 10px; right: 10px;
+        justify-content: center; gap: 8px; padding: 6px 10px; font-size: 0.68rem;
+      }
     }
   </style>
-
   <script type="importmap">
     {
       "imports": {
@@ -125,60 +120,47 @@
   </script>
 </head>
 <body>
-  <div id="hud">
-    <div class="hud-top">
-      <div class="hud-title">Boya Marina Inteligente</div>
-      <button id="toggle-hud-btn" type="button">Ocultar</button>
+  <div id="dashboard">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>Boya Marina Inteligente</h1>
+        <p id="mode-subtitle">Conectando Mediciones...</p>
+      </div>
+      <div class="header-actions">
+        <span id="status-badge" class="badge">EN ESPERA</span>
+        <button id="toggle-hud" aria-label="Alternar panel">Ocultar</button>
+      </div>
     </div>
 
     <div class="hud-body">
-      <!-- Salud del Coral -->
-      <div class="section">
-        <div class="health-header">
-          <span>Salud del Coral</span>
-          <span id="coral-health-label">100%</span>
-        </div>
-        <div class="health-track">
-          <div class="health-fill" id="coral-health-bar"></div>
-        </div>
-      </div>
+      <div class="ctrl-group">
+        <button class="ctrl-btn firebase" id="btn-firebase">Configurar / Reconectar Firebase</button>
 
-      <!-- Simulaciones Falsas -->
-      <div class="section">
-        <div class="section-label">Simulación de Escenarios</div>
-        <div class="btn-grid">
-          <button id="btn-heatwave" class="btn-heat" type="button">Simular Ola de Calor</button>
-          <button id="btn-turbidity" class="btn-turb" type="button">Simular Turbidez</button>
-          <button id="btn-spill" class="btn-spill" type="button">Simular Derrame Gas / Aceite</button>
-          <button id="btn-reset" class="btn-reset" type="button">Restablecer</button>
-        </div>
-      </div>
-
-      <!-- Conexión a Firebase -->
-      <div class="section">
-        <div class="section-label">Conexión Firebase</div>
-        <div class="btn-grid">
-          <button id="btn-fb-toggle" class="btn-firebase" type="button">Configurar / Conectar Firebase</button>
+        <div id="firebase-config">
+          <input type="text" id="fb-db-url" value="https://boya-marina-uth-default-rtdb.firebaseio.com" />
+          <input type="text" id="fb-path" placeholder="Ruta en DB (ej. /Mediciones)" value="/Mediciones" />
+          <span class="hint-txt">Opcional (solo si la DB tiene reglas privadas):</span>
+          <input type="password" id="fb-auth" placeholder="Database Secret / Auth Token / API Key (opcional)" />
+          <button class="ctrl-btn firebase" id="btn-firebase-start">Aplicar y Conectar</button>
         </div>
 
-        <div id="fb-panel">
-          <div class="fb-field">
-            <label for="fb-url">Database URL</label>
-            <input id="fb-url" type="text" value="https://boya-marina-uth-default-rtdb.firebaseio.com" />
-          </div>
-          <div class="fb-field">
-            <label for="fb-path">Ruta en DB</label>
-            <input id="fb-path" type="text" value="/Boya_001/Mediciones" />
-          </div>
-          <div class="fb-field">
-            <label for="fb-auth">Auth / Secret (opcional)</label>
-            <input id="fb-auth" type="password" placeholder="Dejar vacío si .read es público" />
-          </div>
-          <button id="btn-fb-connect" class="btn-firebase" type="button">Conectar en Tiempo Real</button>
-          <div id="fb-status" class="fb-status-msg">Desconectado</div>
+        <button class="ctrl-btn heat" id="btn-heat">Simular Ola de Calor (32°C)</button>
+        <div class="btn-row">
+          <button class="ctrl-btn turb" id="btn-turb">Simular Turbidez</button>
+          <button class="ctrl-btn spill" id="btn-spill">Derrame Gas/Aceite</button>
         </div>
+        <button class="ctrl-btn secondary" id="btn-reset">Reiniciar Condiciones</button>
       </div>
     </div>
+  </div>
+
+  <div id="legend">
+    <span><i class="dot" style="background:#e2c285;"></i>Playa/Plataforma</span>
+    <span><i class="dot" style="background:#10b981;"></i>Coral</span>
+    <span><i class="dot" style="background:#38bdf8;"></i>Agua Fría 360°</span>
+    <span><i class="dot" style="background:#ef4444;"></i>Agua Cálida</span>
+    <span><i class="dot" style="background:#ca8a04;"></i>Turbidez</span>
+    <span><i class="dot" style="background:#a855f7;"></i>Aceite/Gas</span>
   </div>
 
   <div id="canvas-container"></div>
@@ -188,718 +170,751 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const DEFAULT_DB_URL = 'https://boya-marina-uth-default-rtdb.firebaseio.com';
-    const DEFAULT_DB_PATH = '/Boya_001/Mediciones';
+    const DEFAULT_DB_PATH = '/Mediciones';
 
     const state = {
-      ambientTemp: 27.5,
+      liveFirebase: false,
+      heatwaveSim: false,
       reefTemp: 27.5,
       deepTemp: 18.5,
       coralHealth: 100,
       pumpPWM: 0,
       turbidityNTU: 4.0,
       tdsPpm: 35000,
-      isHeatwave: false,
-      isTurbidSim: false,
-      isSpillSim: false,
-      firebaseConnected: false
+      isTurbid: false,
+      isOilSpill: false,
+      turbLevel: 0,
+      oilLevel: 0,
+      heatLevel: 0
     };
 
-    // Collapsible HUD on mobile
-    const hud = document.getElementById('hud');
-    const toggleHudBtn = document.getElementById('toggle-hud-btn');
-    toggleHudBtn.addEventListener('click', () => {
-      hud.classList.toggle('collapsed');
-      toggleHudBtn.textContent = hud.classList.contains('collapsed') ? 'Panel' : 'Ocultar';
-    });
+    const BUOY_X = -2.2;
+    const BUOY_Z = 0;
 
-    // Scene, Camera & Renderer
+    const isMobile = window.innerWidth <= 640;
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    const baseBgColor = new THREE.Color(0x04192c);
-    const hotBgColor = new THREE.Color(0x3b1318);
-    const turbidBgColor = new THREE.Color(0x2b2416);
-
-    scene.background = baseBgColor.clone();
+    const clearBg = new THREE.Color(0x04192c);
+    const warmBg = new THREE.Color(0x280d14);
+    const murkyBg = new THREE.Color(0x232415);
+    scene.background = clearBg.clone();
     scene.fog = new THREE.FogExp2(0x04192c, 0.013);
 
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 260);
-    camera.position.set(1.5, 11.5, 25);
+    const camera = new THREE.PerspectiveCamera(isMobile ? 58 : 48, window.innerWidth / window.innerHeight, 0.1, 250);
+    camera.position.set(1, isMobile ? 14 : 11.5, isMobile ? 34 : 27);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.maxPolarAngle = Math.PI * 0.62;
-    controls.minDistance = 6;
-    controls.maxDistance = 65;
-    controls.target.set(-1.5, -2.2, 0);
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.85;
+    controls.target.set(-0.5, isMobile ? -3.5 : -2.6, 0);
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.68);
-    scene.add(ambientLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.82));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 1.65);
+    sun.position.set(-18, 28, 14);
+    scene.add(sun);
 
-    const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.55);
-    sunLight.position.set(-16, 26, 14);
-    scene.add(sunLight);
+    const deepLight = new THREE.PointLight(0x0284c7, 2.5, 42);
+    deepLight.position.set(8, -8, 4);
+    scene.add(deepLight);
 
-    const reefFillLight = new THREE.PointLight(0x38bdf8, 1.4, 24);
-    reefFillLight.position.set(-2.2, -0.5, 2);
-    scene.add(reefFillLight);
+    const thermalLight = new THREE.PointLight(0xef4444, 0, 26);
+    thermalLight.position.set(BUOY_X, 0.2, BUOY_Z);
+    scene.add(thermalLight);
 
-    // Coastal Bathymetry: Sloped Sandy Beach -> Shallow Reef Terrace -> Deep Trench
-    const terrainGeo = new THREE.PlaneGeometry(60, 30, 96, 28);
+    function getSeabedY(x, z = 0) {
+      const wave = Math.sin(x * 0.4) * Math.cos(z * 0.4) * 0.18;
+      if (x < -10) return (-x - 10) * 0.48 + wave * 0.4;
+      if (x < 4) return -2.4 + wave;
+      const drop = Math.min(14.5, (x - 4) * 1.45);
+      return -2.4 - drop + wave * 0.4;
+    }
+
+    const terrainGeo = new THREE.PlaneGeometry(56, 28, 90, 24);
     terrainGeo.rotateX(-Math.PI / 2);
-    const posAttr = terrainGeo.attributes.position;
-    for (let i = 0; i < posAttr.count; i++) {
-      const x = posAttr.getX(i);
-      const z = posAttr.getZ(i);
-      const ripple = Math.sin(x * 0.42) * Math.cos(z * 0.42) * 0.18;
-      let y = 0;
-      if (x < -10.5) {
-        y = (-x - 10.5) * 0.46 + ripple * 0.35;
-      } else if (x < 3.5) {
-        y = -2.4 + ripple;
-      } else {
-        const drop = Math.min(15.5, (x - 3.5) * 1.45);
-        y = -2.4 - drop + ripple * 0.45;
-      }
-      posAttr.setY(i, y);
+    const pos = terrainGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      pos.setY(i, getSeabedY(x, z));
     }
     terrainGeo.computeVertexNormals();
-
     const seabed = new THREE.Mesh(
       terrainGeo,
-      new THREE.MeshStandardMaterial({ color: 0xd9b87a, roughness: 0.88, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.9, metalness: 0.04 })
     );
     scene.add(seabed);
 
-    // Ocean Surface
-    const baseWaterColor = new THREE.Color(0x0ea5e9);
-    const hotWaterColor = new THREE.Color(0xd9383a);
-    const turbidWaterColor = new THREE.Color(0x6e5628);
-
-    const oceanSurface = new THREE.Mesh(
-      new THREE.PlaneGeometry(60, 30, 48, 24),
-      new THREE.MeshPhysicalMaterial({
-        color: baseWaterColor.clone(),
-        transparent: true,
-        opacity: 0.34,
-        roughness: 0.16,
-        metalness: 0.08,
-        side: THREE.DoubleSide
-      })
-    );
+    const clearWaterColor = new THREE.Color(0x0ea5e9);
+    const warmWaterColor = new THREE.Color(0xdc2626);
+    const murkyWaterColor = new THREE.Color(0x5c5329);
+    const oceanMat = new THREE.MeshPhysicalMaterial({
+      color: clearWaterColor.clone(), transparent: true, opacity: 0.34,
+      roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide
+    });
+    const oceanSurface = new THREE.Mesh(new THREE.PlaneGeometry(56, 28, 32, 16), oceanMat);
     oceanSurface.rotation.x = -Math.PI / 2;
-    oceanSurface.position.y = 0.55;
+    oceanSurface.position.y = 0.6;
     scene.add(oceanSurface);
 
-    const waterBasePos = new Float32Array(oceanSurface.geometry.attributes.position.array);
-
-    // Iridescent Oil / Gasoline Slick on Surface (centered under buoy at x = -2.2)
-    const slickMat = new THREE.MeshBasicMaterial({
-      color: 0x3b2f2f,
-      transparent: true,
-      opacity: 0.0,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    });
-    const oilSlick = new THREE.Mesh(new THREE.CircleGeometry(3.4, 36), slickMat);
-    oilSlick.rotation.x = -Math.PI / 2;
-    oilSlick.position.set(-2.2, 0.57, 0);
-    oilSlick.visible = false;
-    scene.add(oilSlick);
-
-    const slickSheen = new THREE.Mesh(
-      new THREE.RingGeometry(0.8, 3.2, 36),
-      new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: 0.0,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      })
-    );
-    slickSheen.rotation.x = -Math.PI / 2;
-    slickSheen.position.set(-2.2, 0.575, 0);
-    slickSheen.visible = false;
-    scene.add(slickSheen);
-
-    // Multi-Species Coral Reef on Shallow Terrace
-    const coralGroup = new THREE.Group();
-    const coralItems = [];
-    const palette = [0x10b981, 0x059669, 0x34d399, 0xf43f5e, 0xf59e0b, 0xec4899];
-
-    for (let i = 0; i < 38; i++) {
-      const cx = -9.0 + Math.random() * 11.2;
-      const cz = (Math.random() - 0.5) * 18.5;
-      const cluster = new THREE.Group();
-      cluster.position.set(cx, -2.35, cz);
-
-      const species = i % 3;
-      const origColor = new THREE.Color(palette[i % palette.length]);
-      const mat = new THREE.MeshStandardMaterial({ color: origColor.clone(), roughness: 0.65 });
-
-      if (species === 0) {
-        // Brain / mound coral
-        const mound = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45 + Math.random() * 0.4, 1), mat);
-        mound.scale.set(1.1, 0.72, 1.0);
-        mound.position.y = 0.25;
-        cluster.add(mound);
-      } else if (species === 1) {
-        // Branching staghorn coral
-        for (let b = 0; b < 4; b++) {
-          const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.13, 0.95, 8), mat);
-          const angle = (b / 4) * Math.PI * 2 + i;
-          branch.position.set(Math.cos(angle) * 0.22, 0.42, Math.sin(angle) * 0.22);
-          branch.rotation.z = Math.cos(angle) * 0.35;
-          branch.rotation.x = Math.sin(angle) * 0.35;
-          cluster.add(branch);
-        }
-      } else {
-        // Fan / cluster coral
-        const fan = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42 + Math.random() * 0.32, 1), mat);
-        fan.scale.set(1.25, 0.9, 0.45);
-        fan.position.y = 0.35;
-        fan.rotation.y = Math.random() * Math.PI;
-        cluster.add(fan);
-      }
-
-      coralGroup.add(cluster);
-      coralItems.push({ mat, origColor });
-    }
-    scene.add(coralGroup);
-
-    // Buoy Above the Reef (-2.2, 0.55, 0) + Curved Intake Pipe Along Edge to Deep Trench
-    const buoy = new THREE.Group();
-    buoy.position.set(-2.2, 0.55, 0);
-
-    const orangePvcMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.38 });
-    const floatMat = new THREE.MeshStandardMaterial({ color: 0xff6b00, roughness: 0.32 });
-    const tapeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.75 });
-    const whiteLidMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
-
-    const offset = 1.05;
-    const barLen = offset * 2;
-    const barXGeo = new THREE.CylinderGeometry(0.1, 0.1, barLen, 12);
-    barXGeo.rotateZ(Math.PI / 2);
-    const barZGeo = new THREE.CylinderGeometry(0.1, 0.1, barLen, 12);
-    barZGeo.rotateX(Math.PI / 2);
-
-    const frontBar = new THREE.Mesh(barXGeo, orangePvcMat); frontBar.position.set(0, 0.22, offset);
-    const backBar  = new THREE.Mesh(barXGeo, orangePvcMat); backBar.position.set(0, 0.22, -offset);
-    const leftBar  = new THREE.Mesh(barZGeo, orangePvcMat); leftBar.position.set(-offset, 0.22, 0);
-    const rightBar = new THREE.Mesh(barZGeo, orangePvcMat); rightBar.position.set(offset, 0.22, 0);
-    buoy.add(frontBar, backBar, leftBar, rightBar);
-
-    // Tilted black electrical tape bands on PVC frame
-    for (let t = -2; t <= 2; t++) {
-      const bandFront = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.08, 12), tapeMat);
-      bandFront.rotation.z = Math.PI / 2 + 0.35;
-      bandFront.position.set(t * 0.36, 0.22, offset);
-
-      const bandSide = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.08, 12), tapeMat);
-      bandSide.rotation.x = Math.PI / 2 + 0.35;
-      bandSide.position.set(-offset, 0.22, t * 0.36);
-      buoy.add(bandFront, bandSide);
-    }
-
-    // 4 Ribbed Orange Corner Floats
-    const corners = [
-      [-offset, -offset], [offset, -offset],
-      [-offset, offset],  [offset, offset]
+    const slickGroup = new THREE.Group();
+    slickGroup.position.set(BUOY_X, 0.64, BUOY_Z);
+    const slickLayers = [
+      { radius: 3.8, color: 0x1e1b4b, opacity: 0.62 },
+      { radius: 2.8, color: 0x9333ea, opacity: 0.50 },
+      { radius: 1.9, color: 0x0d9488, opacity: 0.45 },
+      { radius: 1.1, color: 0xf59e0b, opacity: 0.35 }
     ];
-    corners.forEach(([cx, cz]) => {
-      const floatMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.68, 18), floatMat);
-      floatMesh.position.set(cx, -0.05, cz);
-      buoy.add(floatMesh);
-
-      for (const ry of [-0.22, 0.0, 0.22]) {
-        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.03, 8, 20), floatMat);
-        rib.rotation.x = Math.PI / 2;
-        rib.position.set(cx, -0.05 + ry, cz);
-        buoy.add(rib);
-      }
+    const slickMeshes = slickLayers.map((layer, idx) => {
+      const mesh = new THREE.Mesh(
+        new THREE.CircleGeometry(layer.radius, 36),
+        new THREE.MeshBasicMaterial({ color: layer.color, transparent: true, opacity: 0, depthWrite: false })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = idx * 0.005;
+      mesh.userData.targetOpacity = layer.opacity;
+      slickGroup.add(mesh);
+      return mesh;
     });
+    scene.add(slickGroup);
 
-    // Central Electronics Enclosure + Flat White Lid + Front Grommets
-    const centerBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.82), orangePvcMat);
-    centerBox.position.set(0, 0.58, 0);
-    const whiteLid = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.09, 0.88), whiteLidMat);
-    whiteLid.position.set(0, 0.92, 0);
-    buoy.add(centerBox, whiteLid);
-
-    for (const gx of [-0.22, 0.22]) {
-      const grommet = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), whiteLidMat);
-      grommet.rotation.x = Math.PI / 2;
-      grommet.position.set(gx, 0.55, 0.43);
-      buoy.add(grommet);
-    }
-
-    // Cross Connector & Dual Hoses
-    const crossVert = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.55, 12), orangePvcMat);
-    crossVert.position.set(0, 0.15, 0);
-    const crossHoriz = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.65, 12), orangePvcMat);
-    crossHoriz.rotation.z = Math.PI / 2;
-    crossHoriz.position.set(0, 0.15, 0);
-    buoy.add(crossVert, crossHoriz);
-
-    const hose1Curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.3, 0.15, 0),
-      new THREE.Vector3(0.65, -0.1, 0.25),
-      new THREE.Vector3(0.8, -0.65, 0.35)
-    ]);
-    const hose2Curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.3, 0.15, 0),
-      new THREE.Vector3(-0.65, -0.15, -0.25),
-      new THREE.Vector3(-0.75, -0.7, -0.35)
-    ]);
-    buoy.add(
-      new THREE.Mesh(new THREE.TubeGeometry(hose1Curve, 14, 0.065, 10, false), pipeMat),
-      new THREE.Mesh(new THREE.TubeGeometry(hose2Curve, 14, 0.065, 10, false), pipeMat)
-    );
-
-    // Visible 3D Upwelling Pump & Sensor Probes Beneath Buoy
-    const pumpBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.24, 0.52, 16),
-      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.3 })
-    );
-    pumpBody.position.set(0, -0.68, 0);
-
-    const impellerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.28, 0.04, 10, 20),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-    );
-    impellerRing.rotation.x = Math.PI / 2;
-    impellerRing.position.set(0, -0.68, 0);
-
-    // DS18B20 Temp Probe, SEN0189 Turbidity & TDS Sensor Probes
-    const tempProbe = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.045, 0.55, 10),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 })
-    );
-    tempProbe.position.set(-0.42, -0.78, 0.28);
-
-    const turbSensor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.26, 0.22, 0.22),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 })
-    );
-    turbSensor.position.set(0.42, -0.78, 0.24);
-
-    const tdsProbe = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 0.52, 10),
-      new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.4 })
-    );
-    tdsProbe.position.set(0.0, -0.82, -0.42);
-
-    // 360° Radial Diffuser Ring Beneath Buoy
-    const diffuserRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.15, 0.065, 12, 32),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 })
-    );
-    diffuserRing.rotation.x = Math.PI / 2;
-    diffuserRing.position.set(0, -1.05, 0);
-
-    buoy.add(pumpBody, impellerRing, tempProbe, turbSensor, tdsProbe, diffuserRing);
-    scene.add(buoy);
-
-    // Curved Intake Pipe Following Reef Edge Into Deep Trench (World Coordinates)
-    const intakeCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-2.2, -0.45, 0),
-      new THREE.Vector3(2.4, -2.05, 0),
-      new THREE.Vector3(5.6, -5.0, 0),
-      new THREE.Vector3(8.8, -9.2, 0),
-      new THREE.Vector3(12.2, -13.2, 0)
-    ]);
-    const intakeTubeMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(intakeCurve, 44, 0.17, 12, false),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, transparent: true, opacity: 0.88 })
-    );
-    scene.add(intakeTubeMesh);
-
-    // 360° Cold-Water Upwelling Plume Particles
-    const coldCount = 260;
-    const coldGeo = new THREE.BufferGeometry();
-    const coldPos = new Float32Array(coldCount * 3);
-    const coldLife = new Float32Array(coldCount);
-    const coldAngle = new Float32Array(coldCount);
-    for (let i = 0; i < coldCount; i++) {
-      coldLife[i] = Math.random();
-      coldAngle[i] = (i / coldCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-    }
-    coldGeo.setAttribute('position', new THREE.BufferAttribute(coldPos, 3));
-    const coldParticles = new THREE.Points(
-      coldGeo,
-      new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.3, transparent: true, opacity: 0.88 })
-    );
-    scene.add(coldParticles);
-
-    // Suspended Turbidity Sediment Particles
-    const turbCount = 180;
+    const turbCount = 300;
     const turbGeo = new THREE.BufferGeometry();
     const turbPos = new Float32Array(turbCount * 3);
     for (let i = 0; i < turbCount; i++) {
-      turbPos[i * 3] = -10 + Math.random() * 16;
-      turbPos[i * 3 + 1] = -3.5 + Math.random() * 4.0;
-      turbPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+      turbPos[i * 3] = -10 + Math.random() * 26;
+      turbPos[i * 3 + 1] = -6.5 + Math.random() * 6.9;
+      turbPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
     }
     turbGeo.setAttribute('position', new THREE.BufferAttribute(turbPos, 3));
-    const turbParticles = new THREE.Points(
-      turbGeo,
-      new THREE.PointsMaterial({ color: 0x9c7a3c, size: 0.32, transparent: true, opacity: 0.72 })
+    const turbMat = new THREE.PointsMaterial({ color: 0x9a7b4f, size: 0.32, transparent: true, opacity: 0 });
+    const turbidityCloud = new THREE.Points(turbGeo, turbMat);
+    scene.add(turbidityCloud);
+
+    const reefGroup = new THREE.Group();
+    const coralMeshes = [];
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.95 });
+    const palette = [0x10b981, 0xf43f5e, 0xf97316, 0xec4899, 0x14b8a6, 0xeab308];
+
+    for (let i = 0; i < 16; i++) {
+      const rx = -8.5 + Math.random() * 11.5;
+      const rz = (Math.random() - 0.5) * 16;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + Math.random() * 0.6, 1), rockMat);
+      rock.position.set(rx, getSeabedY(rx, rz) + 0.15, rz);
+      rock.scale.set(1.3, 0.55, 1.1);
+      reefGroup.add(rock);
+    }
+
+    for (let i = 0; i < 44; i++) {
+      const cx = -8.8 + Math.random() * 12.2;
+      const cz = (Math.random() - 0.5) * 17;
+      const baseY = getSeabedY(cx, cz);
+      const origColor = new THREE.Color(palette[i % palette.length]);
+      const mat = new THREE.MeshStandardMaterial({ color: origColor.clone(), roughness: 0.55 });
+      const type = i % 3;
+
+      if (type === 0) {
+        const size = 0.42 + Math.random() * 0.45;
+        const brain = new THREE.Mesh(new THREE.SphereGeometry(size, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), mat);
+        brain.position.set(cx, baseY - 0.05, cz);
+        reefGroup.add(brain);
+        coralMeshes.push({ mesh: brain, origColor });
+      } else if (type === 1) {
+        const cluster = new THREE.Group();
+        cluster.position.set(cx, baseY, cz);
+        const branches = 3 + Math.floor(Math.random() * 3);
+        for (let b = 0; b < branches; b++) {
+          const h = 0.75 + Math.random() * 0.65;
+          const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.11, h, 8), mat);
+          branch.position.set((Math.random() - 0.5) * 0.35, h * 0.45, (Math.random() - 0.5) * 0.35);
+          branch.rotation.set((Math.random() - 0.5) * 0.55, 0, (Math.random() - 0.5) * 0.55);
+          cluster.add(branch);
+          coralMeshes.push({ mesh: branch, origColor });
+        }
+        reefGroup.add(cluster);
+      } else {
+        const cluster = new THREE.Group();
+        cluster.position.set(cx, baseY, cz);
+        for (let t = 0; t < 3; t++) {
+          const h = 0.55 + Math.random() * 0.5;
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, h, 10), mat);
+          tube.position.set((t - 1) * 0.22, h * 0.45, (Math.random() - 0.5) * 0.2);
+          tube.rotation.z = (t - 1) * 0.18;
+          cluster.add(tube);
+          coralMeshes.push({ mesh: tube, origColor });
+        }
+        reefGroup.add(cluster);
+      }
+    }
+    scene.add(reefGroup);
+
+    // Boya prototipo físico: 4 flotadores acanalados, marco PVC naranja con cinta negra inclinada, caja naranja con tapa blanca
+    const buoy = new THREE.Group();
+    buoy.position.set(BUOY_X, 0.62, BUOY_Z);
+
+    const orangePvcMat = new THREE.MeshStandardMaterial({ color: 0xff5e00, roughness: 0.28, metalness: 0.05 });
+    const fittingOrangeMat = new THREE.MeshStandardMaterial({ color: 0xf25200, roughness: 0.32 });
+    const whiteLidMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25 });
+    const grommetWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 });
+    const blackTapeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55 });
+
+    const frameHalf = 1.28;
+    const barY = 0.32;
+    const pipeR = 0.105;
+
+    function addTiltedTapeBands(parentGroup, axis, startPos, endPos, count, tiltAngle) {
+      const bandGeo = new THREE.CylinderGeometry(pipeR + 0.009, pipeR + 0.009, 0.095, 18);
+      if (axis === 'x') bandGeo.rotateZ(Math.PI / 2);
+      if (axis === 'z') bandGeo.rotateX(Math.PI / 2);
+
+      for (let i = 0; i < count; i++) {
+        const t = count === 1 ? 0.5 : i / (count - 1);
+        const posVal = startPos + (endPos - startPos) * t;
+        const band = new THREE.Mesh(bandGeo, blackTapeMat);
+        if (axis === 'x') {
+          band.position.set(posVal, barY, 0);
+          band.rotation.y = tiltAngle;
+        } else {
+          band.position.set(0, barY, posVal);
+          band.rotation.x = tiltAngle;
+        }
+        parentGroup.add(band);
+      }
+    }
+
+    const pipeLen = frameHalf * 2;
+    const barGeoX = new THREE.CylinderGeometry(pipeR, pipeR, pipeLen, 16);
+    barGeoX.rotateZ(Math.PI / 2);
+    const barGeoZ = new THREE.CylinderGeometry(pipeR, pipeR, pipeLen, 16);
+    barGeoZ.rotateX(Math.PI / 2);
+
+    const frontGroup = new THREE.Group();
+    frontGroup.position.z = frameHalf;
+    const frontBar = new THREE.Mesh(barGeoX, orangePvcMat);
+    frontBar.position.y = barY;
+    frontGroup.add(frontBar);
+    addTiltedTapeBands(frontGroup, 'x', -0.92, 0.92, 10, 0.34);
+    buoy.add(frontGroup);
+
+    const backBar = new THREE.Mesh(barGeoX, orangePvcMat);
+    backBar.position.set(0, barY, -frameHalf);
+    buoy.add(backBar);
+
+    const leftGroup = new THREE.Group();
+    leftGroup.position.x = -frameHalf;
+    const leftBar = new THREE.Mesh(barGeoZ, orangePvcMat);
+    leftBar.position.y = barY;
+    leftGroup.add(leftBar);
+    addTiltedTapeBands(leftGroup, 'z', -0.95, -0.32, 4, 0.32);
+    addTiltedTapeBands(leftGroup, 'z', 0.32, 0.95, 4, 0.32);
+    buoy.add(leftGroup);
+
+    const rightGroup = new THREE.Group();
+    rightGroup.position.x = frameHalf;
+    const rightBar = new THREE.Mesh(barGeoZ, orangePvcMat);
+    rightBar.position.y = barY;
+    rightGroup.add(rightBar);
+    addTiltedTapeBands(rightGroup, 'z', 0.32, 0.95, 4, -0.32);
+    buoy.add(rightGroup);
+
+    const corners = [
+      [-frameHalf, -frameHalf],
+      [frameHalf, -frameHalf],
+      [-frameHalf, frameHalf],
+      [frameHalf, frameHalf]
+    ];
+
+    corners.forEach(([cx, cz]) => {
+      const elbowCore = new THREE.Mesh(new THREE.SphereGeometry(pipeR * 1.28, 14, 14), fittingOrangeMat);
+      elbowCore.position.set(cx, barY, cz);
+
+      const collarX = new THREE.Mesh(new THREE.CylinderGeometry(pipeR * 1.24, pipeR * 1.24, 0.24, 14), fittingOrangeMat);
+      collarX.rotation.z = Math.PI / 2;
+      collarX.position.set(cx - Math.sign(cx) * 0.12, barY, cz);
+
+      const collarZ = new THREE.Mesh(new THREE.CylinderGeometry(pipeR * 1.24, pipeR * 1.24, 0.24, 14), fittingOrangeMat);
+      collarZ.rotation.x = Math.PI / 2;
+      collarZ.position.set(cx, barY, cz - Math.sign(cz) * 0.12);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(pipeR * 1.15, pipeR * 1.15, 0.25, 14), fittingOrangeMat);
+      neck.position.set(cx, barY - 0.14, cz);
+
+      const floatGroup = new THREE.Group();
+      floatGroup.position.set(cx, -0.22, cz);
+      const floatSphere = new THREE.Mesh(new THREE.SphereGeometry(0.52, 22, 18), orangePvcMat);
+      floatGroup.add(floatSphere);
+
+      [-0.24, -0.12, 0, 0.12, 0.24].forEach((ry) => {
+        const ringR = Math.sqrt(Math.max(0.02, 0.52 * 0.52 - ry * ry));
+        const rib = new THREE.Mesh(new THREE.TorusGeometry(ringR, 0.022, 8, 24), fittingOrangeMat);
+        rib.rotation.x = Math.PI / 2;
+        rib.position.y = ry;
+        floatGroup.add(rib);
+      });
+
+      buoy.add(elbowCore, collarX, collarZ, neck, floatGroup);
+    });
+
+    [-frameHalf, frameHalf].forEach((sideX) => {
+      const teeMain = new THREE.Mesh(new THREE.CylinderGeometry(pipeR * 1.25, pipeR * 1.25, 0.34, 14), fittingOrangeMat);
+      teeMain.rotation.x = Math.PI / 2;
+      teeMain.position.set(sideX, barY, 0);
+
+      const teeBranch = new THREE.Mesh(new THREE.CylinderGeometry(pipeR * 1.22, pipeR * 1.22, 0.24, 14), fittingOrangeMat);
+      teeBranch.rotation.z = Math.PI / 2;
+      teeBranch.position.set(sideX - Math.sign(sideX) * 0.11, barY, 0);
+
+      buoy.add(teeMain, teeBranch);
+    });
+
+    const sideSupportGeo = new THREE.CylinderGeometry(pipeR * 0.96, pipeR * 0.96, 0.72, 14);
+    sideSupportGeo.rotateX(Math.PI / 2);
+    const leftBoxPipe = new THREE.Mesh(sideSupportGeo, orangePvcMat);
+    leftBoxPipe.rotation.y = Math.PI / 2;
+    leftBoxPipe.position.set(-0.92, barY, 0);
+
+    const rightBoxPipe = new THREE.Mesh(sideSupportGeo, orangePvcMat);
+    rightBoxPipe.rotation.y = Math.PI / 2;
+    rightBoxPipe.position.set(0.92, barY, 0);
+    buoy.add(leftBoxPipe, rightBoxPipe);
+
+    const boxBody = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.52, 1.05), orangePvcMat);
+    boxBody.position.set(0, 0.44, 0);
+
+    const boxLid = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.11, 1.09), whiteLidMat);
+    boxLid.position.set(0, 0.74, 0);
+
+    const screwGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.02, 10);
+    const screwMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 });
+    [[-0.52, -0.45], [0.52, -0.45], [-0.52, 0.45], [0.52, 0.45]].forEach(([sx, sz]) => {
+      const screw = new THREE.Mesh(screwGeo, screwMat);
+      screw.position.set(sx, 0.80, sz);
+      buoy.add(screw);
+    });
+
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    beacon.position.set(0, 0.81, 0.42);
+
+    const grommetGeo = new THREE.CylinderGeometry(0.095, 0.115, 0.12, 14);
+    grommetGeo.rotateX(Math.PI / 2);
+
+    const grommetFrontL = new THREE.Mesh(grommetGeo, grommetWhiteMat);
+    grommetFrontL.position.set(-0.24, 0.42, 0.56);
+
+    const grommetFrontR = new THREE.Mesh(grommetGeo, grommetWhiteMat);
+    grommetFrontR.position.set(0.24, 0.42, 0.56);
+
+    const grommetSideGeo = new THREE.CylinderGeometry(0.095, 0.115, 0.12, 14);
+    grommetSideGeo.rotateZ(Math.PI / 2);
+    const grommetLeft = new THREE.Mesh(grommetSideGeo, grommetWhiteMat);
+    grommetLeft.position.set(-0.63, 0.42, -0.18);
+
+    const diffuserRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.09, 10, 24),
+      orangePvcMat
     );
-    turbParticles.visible = false;
-    scene.add(turbParticles);
+    diffuserRing.rotation.x = Math.PI / 2;
+    diffuserRing.position.y = -0.95;
 
-    // UI Elements (Only Coral Health, Fake Sims, and Firebase)
-    const healthLabel = document.getElementById('coral-health-label');
-    const healthBar = document.getElementById('coral-health-bar');
-    const btnHeat = document.getElementById('btn-heatwave');
-    const btnTurb = document.getElementById('btn-turbidity');
-    const btnSpill = document.getElementById('btn-spill');
-    const btnReset = document.getElementById('btn-reset');
+    buoy.add(boxBody, boxLid, beacon, grommetFrontL, grommetFrontR, grommetLeft, diffuserRing);
+    scene.add(buoy);
 
-    const fbToggleBtn = document.getElementById('btn-fb-toggle');
-    const fbPanel = document.getElementById('fb-panel');
-    const fbUrlInput = document.getElementById('fb-url');
-    const fbPathInput = document.getElementById('fb-path');
-    const fbAuthInput = document.getElementById('fb-auth');
-    const fbConnectBtn = document.getElementById('btn-fb-connect');
-    const fbStatus = document.getElementById('fb-status');
+    const pipeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(12.4, -13.2, 0),
+      new THREE.Vector3(9.4, -9.8, 0),
+      new THREE.Vector3(6.4, -5.8, 0),
+      new THREE.Vector3(3.8, -2.15, 0),
+      new THREE.Vector3(0.6, -1.95, 0),
+      new THREE.Vector3(BUOY_X, -1.55, 0),
+      new THREE.Vector3(BUOY_X, -0.35, 0)
+    ]);
+    const curvedPipe = new THREE.Mesh(
+      new THREE.TubeGeometry(pipeCurve, 48, 0.15, 12, false),
+      new THREE.MeshStandardMaterial({ color: 0x334155, transparent: true, opacity: 0.88, roughness: 0.4 })
+    );
+    scene.add(curvedPipe);
 
-    function syncSimButtons() {
-      btnHeat.classList.toggle('btn-sim-active', state.isHeatwave);
-      btnTurb.classList.toggle('btn-sim-active', state.isTurbidSim || state.turbidityNTU > 50);
-      btnSpill.classList.toggle('btn-sim-active', state.isSpillSim || state.tdsPpm < 20000);
+    const pCount = 360;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(pCount * 3);
+    const pLife = new Float32Array(pCount);
+    const pAngle = new Float32Array(pCount);
+    const pRadiusBias = new Float32Array(pCount);
+
+    for (let i = 0; i < pCount; i++) {
+      pLife[i] = Math.random();
+      pAngle[i] = Math.random() * Math.PI * 2;
+      pRadiusBias[i] = 0.75 + Math.random() * 0.45;
     }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.28, transparent: true, opacity: 0.92 });
+    const particleSystem = new THREE.Points(pGeo, pMat);
+    scene.add(particleSystem);
 
-    btnHeat.addEventListener('click', () => {
-      state.isHeatwave = !state.isHeatwave;
-      state.ambientTemp = state.isHeatwave ? 32.0 : 27.5;
-      syncSimButtons();
+    const rippleRings = [0, 0.33, 0.66].map((phase) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.6, 0.82, 36),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(BUOY_X, -1.75, BUOY_Z);
+      ring.userData.phase = phase;
+      scene.add(ring);
+      return ring;
     });
 
-    btnTurb.addEventListener('click', () => {
-      state.isTurbidSim = !state.isTurbidSim;
-      state.turbidityNTU = state.isTurbidSim ? 68.0 : 4.0;
-      syncSimButtons();
-    });
+    // Conexión en Vivo vía Firebase Realtime Database (/Mediciones)
+    let fbStream = null;
+    let fbPollTimer = null;
 
-    btnSpill.addEventListener('click', () => {
-      state.isSpillSim = !state.isSpillSim;
-      state.tdsPpm = state.isSpillSim ? 11200 : 35000;
-      syncSimButtons();
-    });
+    const btnFirebase = document.getElementById('btn-firebase');
+    const firebaseConfigBox = document.getElementById('firebase-config');
+    const btnFirebaseStart = document.getElementById('btn-firebase-start');
+    const modeSub = document.getElementById('mode-subtitle');
 
-    btnReset.addEventListener('click', () => {
-      state.isHeatwave = false;
-      state.isTurbidSim = false;
-      state.isSpillSim = false;
-      state.ambientTemp = 27.5;
-      state.reefTemp = 27.5;
-      state.coralHealth = 100;
-      state.turbidityNTU = 4.0;
-      state.tdsPpm = 35000;
-      state.pumpPWM = 0;
-      syncSimButtons();
-    });
+    const fbDbUrl = document.getElementById('fb-db-url');
+    const fbPath = document.getElementById('fb-path');
+    const fbAuth = document.getElementById('fb-auth');
 
-    // Firebase Realtime Database Listener (SSE + Polling Fallback)
-    let eventSource = null;
-    let pollTimer = null;
+    const savedUrl = localStorage.getItem('fb_db_url');
+    const savedPath = localStorage.getItem('fb_path');
 
-    function normalizeDbUrl(rawUrl) {
-      let clean = (rawUrl || DEFAULT_DB_URL).trim().replace(/\/+$/, '');
-      if (clean.endsWith('.firebaseio.co')) clean += 'm';
-      return clean;
-    }
+    fbDbUrl.value = (savedUrl && savedUrl.endsWith('.com')) ? savedUrl : DEFAULT_DB_URL;
+    fbPath.value = (savedPath && savedPath !== '/Boya_001' && savedPath !== '/') ? savedPath : DEFAULT_DB_PATH;
+    fbAuth.value = localStorage.getItem('fb_auth') || '';
 
-    function normalizeDbPath(rawPath) {
-      let p = (rawPath || DEFAULT_DB_PATH).trim();
-      if (!p.startsWith('/')) p = '/' + p;
-      return p.replace(/\/+$/, '') || '/';
-    }
+    function extractTelemetry(val) {
+      if (typeof val === 'number' && !isNaN(val)) {
+        state.reefTemp = val;
+        return;
+      }
+      if (typeof val === 'string' && !isNaN(parseFloat(val))) {
+        state.reefTemp = parseFloat(val);
+        return;
+      }
+      if (!val || typeof val !== 'object') return;
 
-    function extractNumericValue(obj, keys) {
-      if (typeof obj === 'number' && !isNaN(obj)) return obj;
-      if (!obj || typeof obj !== 'object') return null;
-
-      for (const k of keys) {
-        if (typeof obj[k] === 'number' && !isNaN(obj[k])) return obj[k];
+      const tempKeys = ['reefTemp', 'Temperatura', 'temperatura', 'temp', 'temperature', 'Temp', 'valor', 'value'];
+      for (const k of tempKeys) {
+        if (typeof val[k] === 'number' && !isNaN(val[k])) {
+          state.reefTemp = val[k];
+          break;
+        }
+        if (typeof val[k] === 'string' && !isNaN(parseFloat(val[k]))) {
+          state.reefTemp = parseFloat(val[k]);
+          break;
+        }
       }
 
-      const entries = Object.values(obj);
+      const turbKeys = ['turbidity', 'turbidez', 'Turbidez', 'ntu', 'NTU'];
+      for (const k of turbKeys) {
+        if (typeof val[k] === 'number' && !isNaN(val[k])) {
+          state.turbidityNTU = val[k];
+          state.isTurbid = val[k] > 25;
+          break;
+        }
+      }
+
+      const tdsKeys = ['tds', 'TDS', 'conductividad', 'ppm'];
+      for (const k of tdsKeys) {
+        if (typeof val[k] === 'number' && !isNaN(val[k])) {
+          state.tdsPpm = val[k];
+          state.isOilSpill = val[k] < 18000;
+          break;
+        }
+      }
+
+      if (typeof val.isTurbid === 'boolean') state.isTurbid = val.isTurbid;
+      if (typeof val.isOilSpill === 'boolean') state.isOilSpill = val.isOilSpill;
+
+      // Si /Mediciones contiene registros con push ID (-Nx...), tomar la última entrada más reciente
+      const entries = Object.values(val);
       if (entries.length > 0) {
-        const last = entries[entries.length - 1];
-        if (typeof last === 'number' && !isNaN(last)) return last;
-        if (last && typeof last === 'object') {
-          for (const k of keys) {
-            if (typeof last[k] === 'number' && !isNaN(last[k])) return last[k];
-          }
+        const lastEntry = entries[entries.length - 1];
+        if (lastEntry && typeof lastEntry === 'object') {
+          extractTelemetry(lastEntry);
         }
       }
-      return null;
     }
 
-    function applyFirebasePayload(payload) {
-      if (payload === null || payload === undefined) return;
-      const temp = extractNumericValue(payload, ['reefTemp', 'Temperatura', 'temperatura', 'temp', 'temperature', 'Temp', 'valor', 'value']);
-      if (typeof temp === 'number') {
-        state.reefTemp = temp;
+    function stopFirebase() {
+      if (fbStream) {
+        fbStream.close();
+        fbStream = null;
       }
-      const turb = extractNumericValue(payload, ['turbidity', 'Turbidez', 'turbidez', 'ntu']);
-      if (typeof turb === 'number') {
-        state.turbidityNTU = turb;
+      if (fbPollTimer) {
+        clearInterval(fbPollTimer);
+        fbPollTimer = null;
       }
-      const tds = extractNumericValue(payload, ['tds', 'TDS', 'conductividad']);
-      if (typeof tds === 'number') {
-        state.tdsPpm = tds;
-      }
+      state.liveFirebase = false;
+      btnFirebase.textContent = 'Conectar Firebase (En Vivo)';
+      btnFirebase.classList.remove('connected');
+      modeSub.textContent = 'Modo Manual - Roatán';
+      modeSub.style.color = '#94a3b8';
     }
 
-    function disconnectFirebase() {
-      if (eventSource) {
-        eventSource.close();
-        eventSource = null;
-      }
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-      state.firebaseConnected = false;
-      fbToggleBtn.textContent = 'Configurar / Conectar Firebase';
-      fbToggleBtn.className = 'btn-firebase';
-      fbConnectBtn.textContent = 'Conectar en Tiempo Real';
-      fbStatus.textContent = 'Desconectado';
+    function buildFirebaseRestUrl() {
+      const base = (fbDbUrl.value.trim() || DEFAULT_DB_URL).replace(/\/+$/, '');
+      let path = fbPath.value.trim() || DEFAULT_DB_PATH;
+      if (!path.startsWith('/')) path = '/' + path;
+      path = path.replace(/\/+$/, '');
+      const auth = fbAuth.value.trim();
+      const query = auth ? `?auth=${encodeURIComponent(auth)}` : '';
+      return `${base}${path}.json${query}`;
     }
 
-    function connectFirebase() {
-      disconnectFirebase();
+    async function connectFirebase() {
+      stopFirebase();
+      const url = buildFirebaseRestUrl();
 
-      const baseUrl = normalizeDbUrl(fbUrlInput.value);
-      const path = normalizeDbPath(fbPathInput.value);
-      const auth = fbAuthInput.value.trim();
-
-      fbUrlInput.value = baseUrl;
-      fbPathInput.value = path;
-
-      const jsonEndpoint = `${baseUrl}${path}.json${auth ? `?auth=${encodeURIComponent(auth)}` : ''}`;
-
-      const pollOnce = async () => {
-        try {
-          const res = await fetch(jsonEndpoint, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          state.firebaseConnected = true;
-          fbToggleBtn.textContent = 'Firebase Conectado';
-          fbToggleBtn.className = 'btn-firebase connected';
-          fbStatus.textContent = `Conectado a ${path}`;
-          applyFirebasePayload(data);
-        } catch (err) {
-          state.firebaseConnected = false;
-          fbToggleBtn.textContent = 'Firebase Sin Acceso';
-          fbToggleBtn.className = 'btn-firebase error';
-          fbStatus.textContent = `Error: ${err.message}`;
-        }
-      };
-
-      pollOnce();
-      pollTimer = setInterval(pollOnce, 1500);
+      localStorage.setItem('fb_db_url', fbDbUrl.value.trim() || DEFAULT_DB_URL);
+      localStorage.setItem('fb_path', fbPath.value.trim() || DEFAULT_DB_PATH);
+      localStorage.setItem('fb_auth', fbAuth.value.trim());
 
       try {
-        eventSource = new EventSource(jsonEndpoint);
-        const onStreamData = (e) => {
+        const initialRes = await fetch(url);
+        if (!initialRes.ok) {
+          throw new Error(`HTTP ${initialRes.status}`);
+        }
+        const initialData = await initialRes.json();
+        if (initialData !== null) extractTelemetry(initialData);
+
+        state.liveFirebase = true;
+        state.heatwaveSim = false;
+        firebaseConfigBox.classList.remove('open');
+        btnFirebase.textContent = 'Firebase Conectado (Desconectar)';
+        btnFirebase.classList.add('connected');
+        modeSub.textContent = `EN VIVO: ${fbPath.value.trim() || DEFAULT_DB_PATH}`;
+        modeSub.style.color = '#34d399';
+
+        fbStream = new EventSource(url);
+        const handleEvent = (e) => {
           try {
-            const parsed = JSON.parse(e.data);
-            if (parsed && 'data' in parsed) {
-              state.firebaseConnected = true;
-              fbToggleBtn.textContent = 'Firebase Conectado';
-              fbToggleBtn.className = 'btn-firebase connected';
-              fbStatus.textContent = `En vivo (${path})`;
-              applyFirebasePayload(parsed.data);
+            const payload = JSON.parse(e.data);
+            if (payload && payload.data !== null && payload.data !== undefined) {
+              extractTelemetry(payload.data);
             }
           } catch (_) {}
         };
-        eventSource.addEventListener('put', onStreamData);
-        eventSource.addEventListener('patch', onStreamData);
-        eventSource.onerror = () => {
-          // Polling keeps working as fallback
+        fbStream.addEventListener('put', handleEvent);
+        fbStream.addEventListener('patch', handleEvent);
+
+        fbStream.onerror = () => {
+          if (!fbPollTimer && state.liveFirebase) {
+            fbPollTimer = setInterval(async () => {
+              try {
+                const r = await fetch(url);
+                if (r.ok) {
+                  const d = await r.json();
+                  if (d !== null) extractTelemetry(d);
+                }
+              } catch (_) {}
+            }, 1500);
+          }
         };
-      } catch (_) {}
+      } catch (err) {
+        console.warn('Firebase:', err.message);
+        modeSub.textContent = 'Firebase sin acceso (Abre config)';
+        modeSub.style.color = '#fbbf24';
+        firebaseConfigBox.classList.add('open');
+      }
     }
 
-    fbToggleBtn.addEventListener('click', () => {
-      if (state.firebaseConnected) {
-        disconnectFirebase();
+    btnFirebase.addEventListener('click', () => {
+      if (state.liveFirebase) {
+        stopFirebase();
       } else {
-        fbPanel.classList.toggle('open');
+        firebaseConfigBox.classList.toggle('open');
       }
     });
 
-    fbConnectBtn.addEventListener('click', () => {
+    btnFirebaseStart.addEventListener('click', () => {
       connectFirebase();
-      fbPanel.classList.remove('open');
     });
 
-    // Main Animation & Simulation Loop
+    connectFirebase();
+
+    const dashboard = document.getElementById('dashboard');
+    const toggleHudBtn = document.getElementById('toggle-hud');
+    toggleHudBtn.addEventListener('click', () => {
+      dashboard.classList.toggle('collapsed');
+      toggleHudBtn.textContent = dashboard.classList.contains('collapsed') ? 'Mostrar' : 'Ocultar';
+    });
+
+    const btnTurb = document.getElementById('btn-turb');
+    const btnSpill = document.getElementById('btn-spill');
+
+    document.getElementById('btn-heat').addEventListener('click', () => {
+      if (state.liveFirebase) stopFirebase();
+      state.heatwaveSim = true;
+    });
+    btnTurb.addEventListener('click', () => {
+      state.isTurbid = !state.isTurbid;
+      state.turbidityNTU = state.isTurbid ? 68.0 : 4.0;
+      btnTurb.classList.toggle('on', state.isTurbid);
+    });
+    btnSpill.addEventListener('click', () => {
+      state.isOilSpill = !state.isOilSpill;
+      state.tdsPpm = state.isOilSpill ? 11200 : 35000;
+      btnSpill.classList.toggle('on', state.isOilSpill);
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.heatwaveSim = false;
+      if (!state.liveFirebase) state.reefTemp = 27.5;
+      state.coralHealth = 100;
+      state.isTurbid = false;
+      state.isOilSpill = false;
+      state.turbidityNTU = 4.0;
+      state.tdsPpm = 35000;
+      btnTurb.classList.remove('on');
+      btnSpill.classList.remove('on');
+    });
+
     const clock = new THREE.Clock();
-    const bleachedCoralColor = new THREE.Color(0xf1f5f9);
-    const tempWaterColor = new THREE.Color();
-    const tempBgColor = new THREE.Color();
+    const bleachedWhite = new THREE.Color(0xf1f5f9);
+    const tempVec = new THREE.Vector3();
+    const activeWaterColor = new THREE.Color();
+    const activeBgColor = new THREE.Color();
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.1);
       const elapsed = clock.getElapsedTime();
 
-      // Gentle buoy wave motion
-      buoy.position.y = 0.55 + Math.sin(elapsed * 2.1) * 0.1;
-      buoy.rotation.z = Math.sin(elapsed * 1.6) * 0.035;
+      buoy.position.y = 0.62 + Math.sin(elapsed * 2.2) * 0.11;
+      buoy.rotation.z = Math.sin(elapsed * 1.7) * 0.04;
 
-      // Contamination Failsafe Check
-      const isTurbid = state.turbidityNTU > 50 || state.isTurbidSim;
-      const isSpill = state.tdsPpm < 20000 || state.isSpillSim;
-      const hasHazard = isTurbid || isSpill;
+      const targetHeat = Math.min(1, Math.max(0, (state.reefTemp - 28.0) / 3.5));
+      state.heatLevel += (targetHeat - state.heatLevel) * Math.min(1, dt * 3.0);
+      state.turbLevel += ((state.isTurbid ? 1 : 0) - state.turbLevel) * Math.min(1, dt * 3.5);
+      state.oilLevel += ((state.isOilSpill ? 1 : 0) - state.oilLevel) * Math.min(1, dt * 3.5);
 
-      if (!state.firebaseConnected) {
-        if (hasHazard) {
-          state.pumpPWM = 0;
-        } else if (state.reefTemp >= 29.0) {
-          const factor = Math.min(1, (state.reefTemp - 28.8) / 2.2);
-          state.pumpPWM = Math.round(55 + factor * 45);
-        } else if (state.reefTemp <= 28.4) {
-          state.pumpPWM = 0;
-        }
+      activeWaterColor.copy(clearWaterColor).lerp(warmWaterColor, state.heatLevel * 0.65);
+      activeWaterColor.lerp(murkyWaterColor, state.turbLevel);
+      oceanMat.color.copy(activeWaterColor);
+      oceanMat.opacity = 0.34 + state.heatLevel * 0.12 + state.turbLevel * 0.28;
 
+      activeBgColor.copy(clearBg).lerp(warmBg, state.heatLevel * 0.75);
+      activeBgColor.lerp(murkyBg, state.turbLevel);
+      scene.background.copy(activeBgColor);
+      scene.fog.color.copy(activeBgColor);
+      scene.fog.density = 0.013 + state.turbLevel * 0.026;
+      turbMat.opacity = state.turbLevel * 0.85;
+      thermalLight.intensity = state.heatLevel * 2.4;
+
+      slickGroup.position.y = 0.64 + Math.sin(elapsed * 2.2) * 0.05;
+      slickGroup.rotation.y = elapsed * 0.18;
+      slickMeshes.forEach((m, idx) => {
+        m.material.opacity = m.userData.targetOpacity * state.oilLevel;
+        const spreadScale = (0.3 + 0.7 * state.oilLevel) * (1 + Math.sin(elapsed * 2.2 + idx) * 0.04);
+        m.scale.set(spreadScale, spreadScale, 1);
+      });
+
+      if (state.isOilSpill || state.isTurbid) {
+        state.pumpPWM = 0;
+      } else if (state.reefTemp >= 29.0) {
+        const factor = Math.min(1, (state.reefTemp - 28.8) / 2.2);
+        state.pumpPWM = Math.round(55 + factor * 45);
+      } else if (state.reefTemp <= 28.4) {
+        state.pumpPWM = 0;
+      }
+
+      if (!state.liveFirebase && state.heatwaveSim) {
+        const targetTemp = 32.0;
         const q = state.pumpPWM / 100;
-        const dT = 0.28 * (state.ambientTemp - state.reefTemp) - 0.45 * q * (state.reefTemp - state.deepTemp);
+        const dT = 0.28 * (targetTemp - state.reefTemp) - 0.45 * q * (state.reefTemp - state.deepTemp);
         state.reefTemp += dT * dt;
+      }
+
+      const badge = document.getElementById('status-badge');
+      if (state.isOilSpill && state.isTurbid) {
+        badge.textContent = 'BLOQUEO: DERRAME + TURB.';
+        badge.className = 'badge danger';
+        beacon.material.color.setHex(0xef4444);
+      } else if (state.isOilSpill) {
+        badge.textContent = 'BLOQUEO: DERRAME GAS';
+        badge.className = 'badge danger';
+        beacon.material.color.setHex(0xa855f7);
+      } else if (state.isTurbid) {
+        badge.textContent = 'BLOQUEO: TURBIDEZ';
+        badge.className = 'badge warn';
+        beacon.material.color.setHex(0xf59e0b);
+      } else if (state.pumpPWM > 0) {
+        badge.textContent = 'ENFRIANDO';
+        badge.className = 'badge active';
+        beacon.material.color.setHex(0x38bdf8);
       } else {
-        if (hasHazard) {
-          state.pumpPWM = 0;
-        } else if (state.reefTemp >= 29.0) {
-          const factor = Math.min(1, (state.reefTemp - 28.8) / 2.2);
-          state.pumpPWM = Math.round(55 + factor * 45);
-        } else if (state.reefTemp <= 28.4) {
-          state.pumpPWM = 0;
-        }
+        badge.textContent = 'EN ESPERA';
+        badge.className = 'badge';
+        beacon.material.color.setHex(0x10b981);
       }
 
-      // Spin impeller ring when pump is active
-      if (state.pumpPWM > 0) {
-        impellerRing.rotation.z += (state.pumpPWM / 100) * 14 * dt;
-      }
-
-      // Coral Health (bleaches > 30.0°C, recovers <= 28.5°C)
       if (state.reefTemp > 30.0) {
-        const stress = state.reefTemp - 30.0;
-        state.coralHealth = Math.max(0, state.coralHealth - 4.0 * stress * stress * dt);
+        const excess = state.reefTemp - 30.0;
+        state.coralHealth = Math.max(0, state.coralHealth - 4.0 * excess * excess * dt);
       } else if (state.reefTemp <= 28.5 && state.coralHealth < 100) {
         state.coralHealth = Math.min(100, state.coralHealth + 1.2 * dt);
       }
 
       const healthRatio = state.coralHealth / 100;
-      coralItems.forEach(({ mat, origColor }) => {
-        mat.color.copy(bleachedCoralColor).lerp(origColor, healthRatio);
+      coralMeshes.forEach(({ mesh, origColor }) => {
+        mesh.material.color.copy(bleachedWhite).lerp(origColor, healthRatio);
       });
 
-      // Reddish thermal tint as temperature warms (28.0°C -> 32.0°C)
-      const heatFactor = Math.max(0, Math.min(1, (state.reefTemp - 28.0) / 4.0));
-      tempWaterColor.copy(baseWaterColor).lerp(hotWaterColor, heatFactor);
-      tempBgColor.copy(baseBgColor).lerp(hotBgColor, heatFactor * 0.75);
-
-      if (isTurbid) {
-        tempWaterColor.lerp(turbidWaterColor, 0.72);
-        tempBgColor.lerp(turbidBgColor, 0.65);
-        oceanSurface.material.opacity = 0.56;
-        scene.fog.density = 0.024;
-        turbParticles.visible = true;
-      } else {
-        oceanSurface.material.opacity = 0.34;
-        scene.fog.density = 0.013;
-        turbParticles.visible = false;
-      }
-
-      oceanSurface.material.color.copy(tempWaterColor);
-      scene.background.copy(tempBgColor);
-      scene.fog.color.copy(tempBgColor);
-
-      // Gentle water surface wave displacement
-      const wPos = oceanSurface.geometry.attributes.position;
-      for (let i = 0; i < wPos.count; i++) {
-        const wx = waterBasePos[i * 3];
-        const wy = waterBasePos[i * 3 + 1];
-        wPos.setZ(i, waterBasePos[i * 3 + 2] + Math.sin(wx * 0.35 + elapsed * 2.0) * Math.cos(wy * 0.35 + elapsed * 1.5) * 0.12);
-      }
-      wPos.needsUpdate = true;
-
-      // Oil / Gasoline Spill Visual Effect
-      if (isSpill) {
-        oilSlick.visible = true;
-        slickSheen.visible = true;
-        const pulse = 1 + Math.sin(elapsed * 2.5) * 0.05;
-        oilSlick.scale.set(pulse, pulse, 1);
-        slickSheen.scale.set(pulse, pulse, 1);
-        slickSheen.rotation.z = elapsed * 0.35;
-        slickMat.opacity = 0.65;
-        slickSheen.material.opacity = 0.38;
-      } else {
-        oilSlick.visible = false;
-        slickSheen.visible = false;
-        slickMat.opacity = 0;
-        slickSheen.material.opacity = 0;
-      }
-
-      // 360° Cold-Water Upwelling Plume along Curved Pipe & Radial Reef Circle
-      coldParticles.visible = state.pumpPWM > 0;
+      particleSystem.visible = state.pumpPWM > 0;
       if (state.pumpPWM > 0) {
-        const speed = (state.pumpPWM / 100) * 0.48;
-        const cArr = coldGeo.attributes.position.array;
-        for (let i = 0; i < coldCount; i++) {
-          coldLife[i] = (coldLife[i] + speed * dt) % 1;
-          const t = coldLife[i];
-
-          if (t < 0.55) {
-            const u = t / 0.55;
-            const pt = intakeCurve.getPointAt(1 - u);
-            cArr[i * 3] = pt.x + (Math.sin(i * 12.1 + u * 8) * 0.08);
-            cArr[i * 3 + 1] = pt.y + (Math.cos(i * 7.3 + u * 8) * 0.08);
-            cArr[i * 3 + 2] = pt.z + (Math.sin(i * 5.7 + u * 8) * 0.08);
+        const speed = (state.pumpPWM / 100) * 0.45;
+        const arr = pGeo.attributes.position.array;
+        for (let i = 0; i < pCount; i++) {
+          pLife[i] = (pLife[i] + speed * dt) % 1;
+          const t = pLife[i];
+          if (t < 0.48) {
+            const u = t / 0.48;
+            pipeCurve.getPointAt(u, tempVec);
+            arr[i * 3] = tempVec.x + (Math.random() - 0.5) * 0.14;
+            arr[i * 3 + 1] = tempVec.y + (Math.random() - 0.5) * 0.14;
+            arr[i * 3 + 2] = tempVec.z + (Math.random() - 0.5) * 0.14;
           } else {
-            const u = (t - 0.55) / 0.45;
-            const radius = 1.15 + u * 6.8;
-            const angle = coldAngle[i] + u * 0.55;
-            cArr[i * 3] = -2.2 + Math.cos(angle) * radius;
-            cArr[i * 3 + 1] = -1.05 - u * 1.15 + Math.sin(u * 6 + i) * 0.14;
-            cArr[i * 3 + 2] = Math.sin(angle) * radius;
+            const u = (t - 0.48) / 0.52;
+            const radius = (0.65 + u * 6.8) * pRadiusBias[i];
+            const theta = pAngle[i] + u * 0.45;
+            const px = BUOY_X + Math.cos(theta) * radius;
+            const pz = BUOY_Z + Math.sin(theta) * radius;
+            const floorY = getSeabedY(px, pz) + 0.35;
+            const startY = -0.35;
+            const py = startY + (floorY - startY) * Math.min(1, u * 1.35) + Math.sin(u * 9 + i) * 0.14;
+
+            arr[i * 3] = px;
+            arr[i * 3 + 1] = py;
+            arr[i * 3 + 2] = pz;
           }
         }
-        coldGeo.attributes.position.needsUpdate = true;
+        pGeo.attributes.position.needsUpdate = true;
       }
 
-      // Update Coral Health UI
-      const roundedHealth = Math.round(state.coralHealth);
-      healthLabel.textContent = `${roundedHealth}%`;
-      healthBar.style.width = `${state.coralHealth}%`;
-      if (state.coralHealth > 60) {
-        healthBar.style.background = 'linear-gradient(90deg, #10b981, #34d399)';
-      } else if (state.coralHealth > 30) {
-        healthBar.style.background = 'linear-gradient(90deg, #d97706, #f59e0b)';
-      } else {
-        healthBar.style.background = 'linear-gradient(90deg, #b91c1c, #ef4444)';
-      }
+      rippleRings.forEach((ring) => {
+        if (state.pumpPWM <= 0) {
+          ring.material.opacity = 0;
+          return;
+        }
+        const cycle = (elapsed * 0.45 + ring.userData.phase) % 1;
+        const scale = 1 + cycle * 8.5;
+        ring.scale.set(scale, scale, 1);
+        ring.material.opacity = (1 - cycle) * 0.38 * (state.pumpPWM / 100);
+      });
 
       controls.update();
       renderer.render(scene, camera);
     }
 
     window.addEventListener('resize', () => {
+      const mobile = window.innerWidth <= 640;
+      camera.fov = mobile ? 58 : 48;
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
